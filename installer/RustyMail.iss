@@ -22,7 +22,7 @@ DefaultGroupName={#MyAppName}
 MinVersion=6.1
 ; The installer ships a 32-bit binary, which runs on 32- AND 64-bit Windows.
 ; Allow both so the i686 build covers "Win7 32-bit or higher" (incl. x64).
-ArchitecturesAllowed=x86 x86_64
+ArchitecturesAllowed=x86 x64
 ; On 64-bit Windows, still install the 32-bit app into the native (x86) path.
 ArchitecturesInstallIn64BitMode=x86
 OutputDir=..\installer-out

@@ -18,9 +18,6 @@ AppPublisher={#MyAppPublisher}
 OutputBaseFilename=RustyMail-Setup-{#MyAppArch}
 DefaultDirName={commonpf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
-; Win7 needs the per-user fallback so it works without admin.
-ArchitecturesInstallIn64BitMode=x86
-ArchitecturesAllowed=x86
 ; Win7-compatible UI.
 MinVersion=6.1
 ; The installer ships a 32-bit binary, which runs on 32- AND 64-bit Windows.

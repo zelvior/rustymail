@@ -178,7 +178,7 @@ mod tests {
     fn bare_crlf_terminator() {
         // Gmail answers `AUTH XOAUTH2` with a bare `334\r\n` (no space or
         // text) — the old reader never terminated on this and hung the send.
-        let wire: &[u8] = b"334\r\n";
+        let mut wire: &[u8] = b"334\r\n";
         let out = read_response(&mut wire).unwrap();
         assert_eq!(out, "334\r\n");
     }
@@ -187,7 +187,7 @@ mod tests {
     fn multiline_continuation_ends_on_final_line() {
         // Continuation lines may contain `NNN ` in their text; only a line
         // that *starts* with `NNN SP` / `NNN CRLF` ends the reply.
-        let wire: &[u8] = b"250-mail\r\n250-OK 250 2.1.0\r\n250 Done\r\n";
+        let mut wire: &[u8] = b"250-mail\r\n250-OK 250 2.1.0\r\n250 Done\r\n";
         let out = read_response(&mut wire).unwrap();
         assert!(out.ends_with("250 Done\r\n"), "{out:?}");
     }

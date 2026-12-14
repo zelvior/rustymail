@@ -32,7 +32,9 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 
 [Files]
-Source: "..\target\{#MyAppArch}\release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; CI renames the cargo output to RustyMail-<arch>.exe in the repo root before
+; invoking ISCC, so package from there rather than the raw target dir.
+Source: "..\RustyMail-{#MyAppArch}.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

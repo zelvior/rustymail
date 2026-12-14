@@ -51,10 +51,11 @@ jobs:
         if: matrix.target == 'i686-pc-windows-gnu'
         run: |
           choco install -y mingw
-          $bin = (Get-ChildItem "C:\Tools\mingw" -Directory |
-                  Where-Object { $_.Name -like 'i686-*' } |
-                  Select-Object -First 1).FullName
-          Add-Content $env:GITHUB_PATH "$bin\bin"
+          # choco unpacks mingw under ProgramData, not C:\Tools — locate gcc.exe.
+          $bin = Get-ChildItem "$env:ProgramData\chocolatey\lib\mingw" -Filter gcc.exe -Recurse -ErrorAction SilentlyContinue |
+                 Select-Object -First 1 | ForEach-Object { $_.Directory.FullName }
+          if (-not $bin) { throw "mingw gcc not found under chocolatey lib dir" }
+          Add-Content $env:GITHUB_PATH $bin
         shell: pwsh
       - uses: Swatinem/rust-cache@v2
         with:
@@ -139,8 +140,9 @@ jobs:
       - name: Install 32-bit libc + linker (cross i686)
         if: matrix.target == 'i686-unknown-linux-gnu'
         run: |
-          sudo apt-get install -y gcc-multilib libc6-dev-i386 lib32ssl-dev
-          sudo mkdir -p /lib32 && sudo ln -sf /lib/i386-linux-gnu/ld-linux.so.2 /lib32/ld-linux.so.2
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib libc6-dev-i386 libssl-dev:i386
       - run: cargo build --release --target ${{ matrix.target }}
       - name: Package
         run: |

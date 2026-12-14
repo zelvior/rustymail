@@ -27,7 +27,7 @@ jobs:
       - name: Install GUI system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev pkg-config curl libxkbcommon-dev wayland-protocols wayland-scanner
+          sudo apt-get install -y libgtk-3-dev pkg-config curl libxkbcommon-dev wayland-protocols wayland-scanner libssl-dev
       - run: cargo test
 
   # ---- Windows (32-bit i686 for Win7, plus 64-bit) ----
@@ -135,11 +135,11 @@ jobs:
       - name: Install GUI deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev pkg-config libxkbcommon-dev wayland-protocols wayland-scanner
+          sudo apt-get install -y libgtk-3-dev pkg-config libxkbcommon-dev wayland-protocols wayland-scanner libssl-dev
       - name: Install 32-bit libc + linker (cross i686)
         if: matrix.target == 'i686-unknown-linux-gnu'
         run: |
-          sudo apt-get install -y gcc-multilib libc6-dev-i386
+          sudo apt-get install -y gcc-multilib libc6-dev-i386 lib32ssl-dev
           sudo mkdir -p /lib32 && sudo ln -sf /lib/i386-linux-gnu/ld-linux.so.2 /lib32/ld-linux.so.2
       - run: cargo build --release --target ${{ matrix.target }}
       - name: Package

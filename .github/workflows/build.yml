@@ -57,7 +57,12 @@ jobs:
           $dest = "C:\Tools\mingw32"
           if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
           New-Item -ItemType Directory -Path $dest | Out-Null
-          7z x $out -o$dest | Out-Null
+          # List archive contents first to see structure
+          7z l $out
+          # Extract with verbose output
+          7z x $out -o$dest
+          # List what was extracted
+          Get-ChildItem $dest -Recurse | Select-Object FullName | Format-Table -AutoSize
           # Archive may extract to a subdirectory like "mingw32"
           $gcc = Get-ChildItem $dest -Filter gcc.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $gcc) { throw "mingw32 gcc not found after extraction" }

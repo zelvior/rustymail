@@ -47,12 +47,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           target: ${{ matrix.target }}
-      - name: Install i686 GNU toolchain (mingw-w64 32-bit)
+      - name: Install i686 GNU toolchain (mingw 32-bit from niXman releases)
         if: matrix.target == 'i686-pc-windows-gnu'
         run: |
-          choco install -y mingw-w64
-          # mingw-w64 installs to C:\Tools\mingw64 and C:\Tools\mingw32
-          $bin = "C:\Tools\mingw32\bin"
+          # mingw Chocolatey package only provides 64-bit; download 32-bit from niXman directly
+          $url = "https://github.com/niXman/mingw-builds-binaries/releases/download/16.2.0-rt_v14-rev1/i686-16.2.0-release-posix-dwarf-ucrt-rt_v14-rev1.7z"
+          $out = "$env:TEMP\mingw32.7z"
+          Invoke-WebRequest -Uri $url -OutFile $out
+          $dest = "C:\Tools\mingw32"
+          if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          7z x $out -o$dest | Out-Null
+          $bin = "$dest\bin"
           if (-not (Test-Path "$bin\gcc.exe")) { throw "mingw32 gcc not found at $bin" }
           Add-Content $env:GITHUB_PATH $bin
         shell: pwsh

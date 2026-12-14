@@ -47,11 +47,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           target: ${{ matrix.target }}
-      - name: Install i686 GNU toolchain (mingw-gcc + windres)
+      - name: Install i686 GNU toolchain (mingw-w64 32-bit)
         if: matrix.target == 'i686-pc-windows-gnu'
         run: |
-          choco install -y mingw-win32-i686-gcc
-          $bin = (Get-Command gcc.exe).Source | Split-Path -Parent
+          choco install -y mingw-w64
+          # mingw-w64 installs to C:\Tools\mingw64 and C:\Tools\mingw32
+          $bin = "C:\Tools\mingw32\bin"
+          if (-not (Test-Path "$bin\gcc.exe")) { throw "mingw32 gcc not found at $bin" }
           Add-Content $env:GITHUB_PATH $bin
         shell: pwsh
       - uses: Swatinem/rust-cache@v2

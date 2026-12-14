@@ -58,8 +58,10 @@ jobs:
           if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
           New-Item -ItemType Directory -Path $dest | Out-Null
           7z x $out -o$dest | Out-Null
-          $bin = "$dest\bin"
-          if (-not (Test-Path "$bin\gcc.exe")) { throw "mingw32 gcc not found at $bin" }
+          # Archive may extract to a subdirectory like "mingw32"
+          $gcc = Get-ChildItem $dest -Filter gcc.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $gcc) { throw "mingw32 gcc not found after extraction" }
+          $bin = $gcc.Directory.FullName
           Add-Content $env:GITHUB_PATH $bin
         shell: pwsh
       - uses: Swatinem/rust-cache@v2

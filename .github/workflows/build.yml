@@ -143,6 +143,7 @@ jobs:
           sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install -y gcc-multilib libc6-dev-i386 libssl-dev:i386
+          sudo mkdir -p /lib32 && sudo ln -sf /lib/i386-linux-gnu/ld-linux.so.2 /lib32/ld-linux.so.2
       - run: cargo build --release --target ${{ matrix.target }}
       - name: Package
         run: |

@@ -50,11 +50,8 @@ jobs:
       - name: Install i686 GNU toolchain (mingw-gcc + windres)
         if: matrix.target == 'i686-pc-windows-gnu'
         run: |
-          choco install -y mingw
-          # choco unpacks mingw under ProgramData, not C:\Tools — locate gcc.exe.
-          $bin = Get-ChildItem "$env:ProgramData\chocolatey\lib\mingw" -Filter gcc.exe -Recurse -ErrorAction SilentlyContinue |
-                 Select-Object -First 1 | ForEach-Object { $_.Directory.FullName }
-          if (-not $bin) { throw "mingw gcc not found under chocolatey lib dir" }
+          choco install -y mingw-win32-i686-gcc
+          $bin = (Get-Command gcc.exe).Source | Split-Path -Parent
           Add-Content $env:GITHUB_PATH $bin
         shell: pwsh
       - uses: Swatinem/rust-cache@v2
@@ -144,6 +141,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-multilib libc6-dev-i386 libssl-dev:i386
           sudo mkdir -p /lib32 && sudo ln -sf /lib/i386-linux-gnu/ld-linux.so.2 /lib32/ld-linux.so.2
+      - name: Configure pkg-config for i686 OpenSSL cross-compile
+        if: matrix.target == 'i686-unknown-linux-gnu'
+        run: |
+          echo "PKG_CONFIG_ALLOW_CROSS=1" >> $GITHUB_ENV
+          echo "PKG_CONFIG_SYSROOT_DIR=/" >> $GITHUB_ENV
+          echo "PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> $GITHUB_ENV
+          echo "OPENSSL_DIR=/usr" >> $GITHUB_ENV
+          echo "OPENSSL_LIB_DIR=/usr/lib/i386-linux-gnu" >> $GITHUB_ENV
+          echo "OPENSSL_INCLUDE_DIR=/usr/include" >> $GITHUB_ENV
       - run: cargo build --release --target ${{ matrix.target }}
       - name: Package
         run: |
